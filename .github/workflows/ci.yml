@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check Python
+        run: python -m compileall -q trading_team backtest packets monitor tests
+      - name: Syntax-check shell and Node
+        run: |
+          bash -n backtest/run_queue.sh
+          node --check backtest/fetch_coinbase.mjs
+          node --check backtest/ws_test.mjs
+      - name: Unit tests
+        run: PYTHONPATH=. python -m unittest discover -s tests -t . -v
+      - name: Guard against committed secrets and box paths
+        run: python tests/check_repo_hygiene.py
