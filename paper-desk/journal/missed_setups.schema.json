@@ -38,7 +38,8 @@
         "max_entry",
         "batch_rejected",
         "batch_expired",
-        "hard_rule"
+        "hard_rule",
+        "loss_memory"
       ]
     },
     "reason": { "type": "string" },

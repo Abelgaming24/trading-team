@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: "22"
       - name: Syntax-check Python
-        run: python -m compileall -q trading_team backtest packets monitor tests
+        run: python -m compileall -q trading_team desk backtest packets monitor tests
       - name: Syntax-check shell and Node
         run: |
           bash -n backtest/run_queue.sh

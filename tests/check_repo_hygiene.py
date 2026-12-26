@@ -18,7 +18,7 @@ FORBIDDEN_NAMES = {
     ".cryptogamma_token",
     "cryptogamma_token",
 }
-TEXT_SUFFIXES = {".py", ".mjs", ".sh", ".md", ".html", ".json", ".yml", ".yaml", ".txt", ".bat", ".example"}
+TEXT_SUFFIXES = {".py", ".mjs", ".sh", ".md", ".html", ".json", ".jsonl", ".yml", ".yaml", ".txt", ".bat", ".example"}
 
 
 def iter_files():

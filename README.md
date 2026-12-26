@@ -6,11 +6,13 @@ Paper and backtest desk for Bryan Ford. Nothing in this repository signs, broadc
 
 | Path | Purpose |
 |---|---|
-| `docs/` | Standing rules, max-entry/journal spec, imbalance backtest spec, Kamino paper-team notes |
+| `docs/` | Standing rules, max-entry/journal spec, loss-memory gate, imbalance backtest spec, Kamino paper-team notes |
 | `backtest/` | Real Demand Ratio / imbalance ingest, scoring, Coinbase backfill, websocket smoke test, queue runner |
 | `monitor/` | Local-only backtest monitor page and `serve.py` |
 | `packets/` | On-demand BTC / SOL / ETH market packet builder |
 | `trading_team/` | Max-entry calculator, journal schema helpers, configurable paths |
+| `desk/` | Paper-only gates, including the loss-memory veto |
+| `rules/` | Loss-memory patterns (`loss_memory.jsonl` starts empty) and schema |
 | `paper-desk/journal/` | `missed_setups.jsonl` schema (runtime journal file is gitignored) |
 | `tests/` | Unit tests and a CI hygiene check |
 | `secrets/` | Gitignored local token files; only the README is committed |
@@ -67,6 +69,12 @@ python -m trading_team.max_entry --side long --target 70 --stop 58 --r 2 --cost 
 ```
 
 Worked example from `docs/MAX_ENTRY_AND_JOURNAL.md`: `T=70`, `S=58`, `R=2`, `c=0.30%` → `E_max = 61.81`.
+
+## Loss-memory gate
+
+`desk/loss_memory_gate.py` can only block a proposed paper trade. It never sizes or executes. `check(proposed_trade, recent_paper_trades, rules)` returns `(allowed, blocked_by)`.
+
+Patterns live in `rules/loss_memory.jsonl` and must match `rules/loss_memory.schema.json`. Propose a new pattern only from this desk's own repeated paper losses. Leave `approved_by_bryan` false until Bryan approves it. Unapproved records are ignored. A block is journaled as a missed setup with `killed_by="loss_memory"` and the `pattern_id` in `reason`. See `docs/LOSS_MEMORY_GATE.md`.
 
 ## Backtest (local, large downloads)
 

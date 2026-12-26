@@ -17,6 +17,7 @@ KILLED_BY = (
     "batch_rejected",
     "batch_expired",
     "hard_rule",
+    "loss_memory",
 )
 SIDES = ("long", "short")
 HIT_FIRST = ("target", "stop")
