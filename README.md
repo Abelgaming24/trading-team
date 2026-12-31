@@ -6,14 +6,14 @@ Paper and backtest desk for Bryan Ford. Nothing in this repository signs, broadc
 
 | Path | Purpose |
 |---|---|
-| `docs/` | Standing rules, max-entry/journal spec, loss-memory gate, imbalance backtest spec, Kamino paper-team notes |
+| `docs/` | Standing rules, max-entry/journal spec, Candidate Card gate, loss-memory gate, imbalance backtest spec, Kamino paper-team notes |
 | `backtest/` | Real Demand Ratio / imbalance ingest, scoring, Coinbase backfill, websocket smoke test, queue runner |
 | `monitor/` | Local-only backtest monitor page and `serve.py` |
 | `packets/` | On-demand BTC / SOL / ETH market packet builder |
-| `trading_team/` | Max-entry calculator, journal schema helpers, configurable paths |
-| `desk/` | Paper-only gates, including the loss-memory veto |
-| `rules/` | Loss-memory patterns (`loss_memory.jsonl` starts empty) and schema |
-| `paper-desk/journal/` | `missed_setups.jsonl` schema (runtime journal file is gitignored) |
+| `trading_team/` | Max-entry calculator, Candidate Card validator, decision-journal helpers, configurable paths |
+| `desk/` | Paper-only gates: Candidate Card, loss-memory veto, stage machine, paper pipeline |
+| `rules/` | Loss-memory patterns (`loss_memory.jsonl` starts empty), schema, and desk limits |
+| `paper-desk/journal/` | Missed-setup, Candidate Card, and decision-journal schemas (runtime `.jsonl` files are gitignored) |
 | `tests/` | Unit tests and a CI hygiene check |
 | `secrets/` | Gitignored local token files; only the README is committed |
 
@@ -49,6 +49,10 @@ Hardcoded machine paths were replaced with environment variables and CLI flags. 
 | `MONITOR_PORT` | `8765` | `monitor/serve.py` |
 | `COINBASE_OUT_DIR` | `$RDR_DIR/buckets/coinbase_spot` | Coinbase backfill |
 | `PACKET_STATE_DIR` | `data/packet-state` | packet output guards |
+| `JOURNAL_DIR` | `paper-desk/journal` | decision and missed-setup journals |
+| `PAPER_STATE_DIR` | `paper-desk/state` | paper fill ledger |
+| `CANDIDATE_ASSETS` | `BTC,ETH,SOL` | Candidate Card asset allowlist |
+| `PACKET_STALENESS_SECONDS` | `3600` | packet/trigger freshness cutoff |
 | `CRYPTOGAMMA_TOKEN` | unset | packet builder |
 | `CRYPTOGAMMA_TOKEN_FILE` | `secrets/cryptogamma_token` | packet builder |
 
@@ -70,11 +74,21 @@ python -m trading_team.max_entry --side long --target 70 --stop 58 --r 2 --cost 
 
 Worked example from `docs/MAX_ENTRY_AND_JOURNAL.md`: `T=70`, `S=58`, `R=2`, `c=0.30%` → `E_max = 61.81`.
 
+## Candidate Card gate
+
+Every proposed paper trade or model candidate must pass the Candidate Card gate before paper execution or approval-card generation:
+
+```bash
+python -m desk.candidate_card_gate --card path/to/card.json
+```
+
+The gate hard-rejects missing or stale fields, CVD inputs, max-entry mismatches, risk/LTV/leverage breaches, and loss-memory vetoes. See `docs/CANDIDATE_CARD_AND_DECISION_JOURNAL.md`.
+
 ## Loss-memory gate
 
 `desk/loss_memory_gate.py` can only block a proposed paper trade. It never sizes or executes. `check(proposed_trade, recent_paper_trades, rules)` returns `(allowed, blocked_by)`.
 
-Patterns live in `rules/loss_memory.jsonl` and must match `rules/loss_memory.schema.json`. Propose a new pattern only from this desk's own repeated paper losses. Leave `approved_by_bryan` false until Bryan approves it. Unapproved records are ignored. A block is journaled as a missed setup with `killed_by="loss_memory"` and the `pattern_id` in `reason`. See `docs/LOSS_MEMORY_GATE.md`.
+Patterns live in `rules/loss_memory.jsonl` and must match `rules/loss_memory.schema.json`. Propose a new pattern only from this desk's own repeated paper losses. Leave `approved_by_bryan` false until Bryan approves it. Unapproved records are ignored. A block is journaled as a missed setup with `killed_by="loss_memory"` and the `pattern_id` in `reason`. The Candidate Card gate calls this check and does not change its behavior. See `docs/LOSS_MEMORY_GATE.md`.
 
 ## Backtest (local, large downloads)
 

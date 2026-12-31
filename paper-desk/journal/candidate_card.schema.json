@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/trading-team/paper-desk/journal/candidate_card.schema.json",
+  "title": "Candidate Card",
+  "description": "Schema for a proposed paper trade or model candidate. The executable gate in desk/candidate_card_gate.py hard-rejects any card that fails this shape or a deterministic check. CVD fields and triggers are excluded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "candidate_id",
+    "idempotency_key",
+    "candidate_kind",
+    "rules_version",
+    "asset",
+    "venue",
+    "direction",
+    "observed_trigger",
+    "packet_sources",
+    "thesis_summary",
+    "devils_advocate",
+    "unresolved_fields",
+    "blocking_conditions",
+    "evaluated_at"
+  ],
+  "properties": {
+    "candidate_id": { "type": "string", "minLength": 1 },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "candidate_kind": { "type": "string", "enum": ["trade", "model"] },
+    "rules_version": { "type": "string", "minLength": 1 },
+    "asset": { "type": "string", "minLength": 1 },
+    "venue": {
+      "type": "string",
+      "enum": ["coinbase_advanced", "coinbase_advanced_us_perp", "kamino"]
+    },
+    "direction": { "type": "string", "enum": ["long", "short"] },
+    "observed_trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "family", "observed_at"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "minLength": 1 },
+        "observed_at": { "type": "string", "minLength": 1 },
+        "detail": { "type": "string" }
+      }
+    },
+    "packet_sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "observed_at"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "observed_at": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "thesis_summary": { "type": "string", "minLength": 1 },
+    "devils_advocate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strongest_objection", "blocks"],
+      "properties": {
+        "strongest_objection": { "type": "string", "minLength": 1 },
+        "blocks": { "type": "boolean" }
+      }
+    },
+    "unresolved_fields": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "blocking_conditions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "evaluated_at": { "type": "string", "minLength": 1 },
+    "entry": { "type": "number" },
+    "ask": { "type": "number" },
+    "bid": { "type": "number" },
+    "stop": { "type": "number" },
+    "target": { "type": "number" },
+    "R": { "type": "number" },
+    "cost": { "type": "number" },
+    "max_entry": { "type": "number" },
+    "size_pct": { "type": "number" },
+    "paper_equity_usd": { "type": "number" },
+    "risk_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_loss_usd", "proposed_risk_usd"],
+      "properties": {
+        "max_loss_usd": { "type": "number" },
+        "proposed_risk_usd": { "type": "number" }
+      }
+    },
+    "leverage": { "type": "number" },
+    "ltv": { "type": "number" },
+    "claimed_max_entry": { "type": "number" },
+    "claimed_loss_memory_allowed": { "type": "boolean" },
+    "model_id": { "type": "string" },
+    "notes": { "type": "string" }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/trading-team/paper-desk/journal/decision_journal.schema.json",
+  "title": "decision_journal.jsonl record",
+  "description": "One append-only JSON line per candidate evaluation, paper fill, or 24h follow-up. Links to missed_setups.jsonl through decision_id when a setup is killed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "event",
+    "decision_id",
+    "candidate_id",
+    "idempotency_key",
+    "ts",
+    "rules_version",
+    "outcome",
+    "stage"
+  ],
+  "properties": {
+    "seq": { "type": "integer", "minimum": 1 },
+    "event": {
+      "type": "string",
+      "enum": ["evaluated", "paper_filled", "followup_24h", "recovered"]
+    },
+    "decision_id": { "type": "string", "minLength": 1 },
+    "candidate_id": { "type": "string", "minLength": 1 },
+    "idempotency_key": { "type": "string", "minLength": 1 },
+    "ts": { "type": "string", "minLength": 1 },
+    "rules_version": { "type": "string", "minLength": 1 },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "paper_filled",
+        "blocked_risk",
+        "blocked_max_entry",
+        "blocked_loss_memory",
+        "rejected_devils_advocate",
+        "rejected_schema",
+        "followup_recorded",
+        "recovered"
+      ]
+    },
+    "stage": { "type": "string", "minLength": 1 },
+    "candidate_kind": { "type": "string", "enum": ["trade", "model"] },
+    "asset": { "type": "string" },
+    "venue": { "type": "string" },
+    "direction": { "type": "string" },
+    "reason": { "type": "string" },
+    "killed_by": { "type": ["string", "null"] },
+    "missed_setup_id": { "type": ["string", "null"] },
+    "checks": { "type": "object" },
+    "followup_24h": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "high": { "type": "number" },
+        "low": { "type": "number" },
+        "which_hit_first": { "type": ["string", "null"], "enum": ["target", "stop", null] },
+        "hindsight_R": { "type": "number" },
+        "verdict": { "type": "string" }
+      }
+    },
+    "paper_fill": { "type": ["object", "null"] }
+  }
+}
