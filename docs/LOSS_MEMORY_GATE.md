@@ -27,3 +27,5 @@ Supported triggers:
 ## When a setup is blocked
 
 The gate returns `allowed=false` and the matching `pattern_id` values. The desk logs a missed-setup journal line with `killed_by="loss_memory"` and the pattern id in `reason`. Risk & Exit can still veto; this gate never opens or resizes a trade.
+
+The Candidate Card gate calls `check()` and records the result. It does not change loss-memory matching, approval, or block-only behavior.

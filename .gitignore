@@ -1,3 +1,7 @@
+# Runtime paper journals and fill ledger
+paper-desk/journal/*.jsonl
+paper-desk/state/
+
 # Market data and backtest artifacts
 data/
 *.csv

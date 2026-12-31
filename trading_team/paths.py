@@ -57,6 +57,26 @@ def packet_state_dir() -> Path:
     return env_path("PACKET_STATE_DIR", repo_root() / "data" / "packet-state")
 
 
+def journal_dir() -> Path:
+    return env_path("JOURNAL_DIR", repo_root() / "paper-desk" / "journal")
+
+
+def decision_journal_path() -> Path:
+    return env_path("DECISION_JOURNAL_PATH", journal_dir() / "decision_journal.jsonl")
+
+
+def missed_setups_path() -> Path:
+    return env_path("MISSED_SETUPS_PATH", journal_dir() / "missed_setups.jsonl")
+
+
+def paper_state_dir() -> Path:
+    return env_path("PAPER_STATE_DIR", repo_root() / "paper-desk" / "state")
+
+
+def paper_fills_path() -> Path:
+    return env_path("PAPER_FILLS_PATH", paper_state_dir() / "paper_fills.jsonl")
+
+
 def load_cryptogamma_token() -> str:
     """Read the CryptoGamma token from env or a gitignored local file.
 

@@ -1,0 +1,19 @@
+{
+  "rules_version": "2026.12.31.1",
+  "assets": ["BTC", "ETH", "SOL"],
+  "venues": [
+    "coinbase_advanced",
+    "coinbase_advanced_us_perp",
+    "kamino"
+  ],
+  "directions": ["long", "short"],
+  "candidate_kinds": ["trade", "model"],
+  "packet_staleness_seconds": 3600,
+  "leverage_floor": 1.0,
+  "leverage_ceiling": 1.5,
+  "kamino_hard_leverage_max": 2.0,
+  "ltv_max": 0.5,
+  "max_risk_pct_of_equity": 2.0,
+  "max_size_pct": 25.0,
+  "excluded_signal_tokens": ["cvd"]
+}
