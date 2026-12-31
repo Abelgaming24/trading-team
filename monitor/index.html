@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Real Demand Ratio Backtest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#0d1117;color:#e6edf3;font:14px system-ui,sans-serif;margin:24px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#8b949e;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px}
+.k{color:#8b949e;font-size:12px}.v{font-size:22px;font-weight:600;margin-top:4px}
+.ok{color:#3fb950}.bad{color:#f85149}.warn{color:#d29922}
+pre{background:#010409;border:1px solid #30363d;border-radius:8px;padding:12px;height:340px;overflow:auto;white-space:pre-wrap;margin:0}
+.bar{height:8px;background:#30363d;border-radius:4px;overflow:hidden;margin-top:8px}.bar>div{height:100%;background:#2f81f7;width:0}
+</style></head><body>
+<h1>Real Demand Ratio re-test &mdash; live monitor</h1>
+<div class="sub">Paper/backtest only. No live trading. <span id="age"></span></div>
+<div class="grid">
+<div class="card"><div class="k">Phase</div><div class="v" id="phase">&ndash;</div></div>
+<div class="card"><div class="k">Asset / year</div><div class="v" id="ay">&ndash;</div></div>
+<div class="card"><div class="k">Window</div><div class="v" id="win">&ndash;</div></div>
+<div class="card"><div class="k">Files</div><div class="v" id="files">&ndash;</div><div class="bar"><div id="prog"></div></div></div>
+<div class="card"><div class="k">Signals found</div><div class="v" id="sig">&ndash;</div></div>
+<div class="card"><div class="k">Kills</div><div class="v warn" id="kills">&ndash;</div></div>
+<div class="card"><div class="k">Pass</div><div class="v ok" id="pass">&ndash;</div></div>
+<div class="card"><div class="k">Fail</div><div class="v bad" id="fail">&ndash;</div></div>
+</div>
+<table id="assets" style="width:100%;border-collapse:collapse;margin-bottom:16px;background:#161b22;border:1px solid #30363d;border-radius:8px">
+<thead><tr style="color:#8b949e;font-size:12px;text-align:left"><th style="padding:8px">Metric</th><th>BTC</th><th>SOL</th><th>ETH</th></tr></thead><tbody id="atb"></tbody></table>
+<div class="card" style="margin-bottom:16px"><div class="k">Last result</div><div id="last" style="margin-top:6px">&ndash;</div></div>
+<div class="k" style="margin-bottom:6px">Log (last 200 lines)</div><pre id="log">waiting for backtest.log&hellip;</pre>
+<script>
+const $=id=>document.getElementById(id);
+async function tick(){
+ try{const s=await (await fetch('status.json?'+Date.now())).json();
+  $('phase').textContent=s.phase??'–';$('ay').textContent=(s.asset??'–')+' / '+(s.year??'–');
+  $('win').textContent=s.window??'–';$('files').textContent=(s.files_done??0)+' / '+(s.files_total??0);
+  $('prog').style.width=s.files_total?(100*s.files_done/s.files_total)+'%':'0';
+  $('sig').textContent=s.signals_found??0;$('kills').textContent=s.kills??0;
+  $('pass').textContent=s.pass_count??0;$('fail').textContent=s.fail_count??0;
+  $('last').textContent=s.last_result??'–';
+  const A=s.assets||{},rows=[['Status','status'],['Year','year'],['Files',null],['Signals','signals_found'],['Kills','kills'],['Pass','pass_count'],['Fail','fail_count'],['Last result','last_result']];
+  $('atb').innerHTML=rows.map(([n,k])=>'<tr><td style="padding:6px 8px;color:#8b949e">'+n+'</td>'+['BTC','SOL','ETH'].map(a=>{const x=A[a]||{};const v=k?(x[k]??'–'):((x.files_done??0)+' / '+(x.files_total??0));return '<td style="padding:6px 8px">'+v+'</td>';}).join('')+'</tr>').join('');
+  $('age').textContent=s.updated_at?'Updated '+new Date(s.updated_at).toLocaleTimeString():'';
+ }catch(e){$('age').textContent='status.json not found yet';}
+ try{const t=await (await fetch('backtest.log?'+Date.now())).text();const L=$('log');
+  const atEnd=L.scrollTop+L.clientHeight>=L.scrollHeight-5;
+  L.textContent=t.split('\n').slice(-200).join('\n')||'(empty)';if(atEnd)L.scrollTop=L.scrollHeight;}catch(e){}
+}
+tick();setInterval(tick,5000);
+</script></body></html>

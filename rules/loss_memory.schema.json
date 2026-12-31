@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/trading-team/rules/loss_memory.schema.json",
+  "title": "loss_memory.jsonl record",
+  "description": "One proposed or approved paper-desk loss-memory pattern. Only records with approved_by_bryan=true are enforced by desk/loss_memory_gate.py. New patterns may be proposed only from this desk's own repeated paper losses, and they stay inactive until Bryan approves them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pattern_id",
+    "rule",
+    "trigger",
+    "source_trade_ids",
+    "added_on",
+    "approved_by_bryan"
+  ],
+  "properties": {
+    "pattern_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable id for this pattern, cited in missed-setup journal reasons."
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Plain-English statement of the block."
+    },
+    "trigger": {
+      "description": "Structured condition the gate can evaluate. Unknown types are ignored.",
+      "oneOf": [
+        { "$ref": "#/$defs/reentry_after_stop" },
+        { "$ref": "#/$defs/size_above_fixed_pct_after_losses" }
+      ]
+    },
+    "source_trade_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Paper trade ids from this desk that motivated the pattern. Never live-trade ids."
+    },
+    "added_on": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ISO-8601 timestamp when the pattern was proposed."
+    },
+    "approved_by_bryan": {
+      "type": "boolean",
+      "description": "False until Bryan approves. Unapproved records are stored but not enforced."
+    }
+  },
+  "$defs": {
+    "reentry_after_stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "asset", "within_hours"],
+      "properties": {
+        "type": { "const": "reentry_after_stop" },
+        "asset": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Asset symbol, or * for any asset."
+        },
+        "within_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Block a new paper entry on this asset if a stopped-out paper loss closed within this many hours."
+        }
+      }
+    },
+    "size_above_fixed_pct_after_losses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "losses_today", "max_pct"],
+      "properties": {
+        "type": { "const": "size_above_fixed_pct_after_losses" },
+        "losses_today": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of paper losses already closed today that activates the size cap."
+        },
+        "max_pct": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Maximum allowed proposed size_pct after that many losses today."
+        }
+      }
+    }
+  }
+}

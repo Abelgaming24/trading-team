@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/trading-team/paper-desk/journal/missed_setups.schema.json",
+  "title": "missed_setups.jsonl record",
+  "description": "One JSON object per skipped or killed paper setup. Matches docs/MAX_ENTRY_AND_JOURNAL.md.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "setup_id",
+    "ts",
+    "asset",
+    "side",
+    "ask",
+    "entry",
+    "stop",
+    "target",
+    "R",
+    "max_entry",
+    "killed_by",
+    "reason"
+  ],
+  "properties": {
+    "setup_id": { "type": "string", "minLength": 1 },
+    "ts": { "type": "string", "minLength": 1 },
+    "asset": { "type": "string", "minLength": 1 },
+    "side": { "type": "string", "enum": ["long", "short"] },
+    "ask": { "type": "number" },
+    "entry": { "type": ["number", "null"] },
+    "stop": { "type": "number" },
+    "target": { "type": "number" },
+    "R": { "type": "number" },
+    "max_entry": { "type": "number" },
+    "killed_by": {
+      "type": "string",
+      "enum": [
+        "gate",
+        "devils_advocate",
+        "max_entry",
+        "batch_rejected",
+        "batch_expired",
+        "hard_rule",
+        "loss_memory"
+      ]
+    },
+    "reason": { "type": "string" },
+    "followup_24h": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "high": { "type": "number" },
+        "low": { "type": "number" },
+        "which_hit_first": { "type": ["string", "null"], "enum": ["target", "stop", null] },
+        "hindsight_R": { "type": "number" },
+        "verdict": {
+          "type": "string",
+          "description": "pass was right, or pass cost X R"
+        }
+      }
+    }
+  }
+}

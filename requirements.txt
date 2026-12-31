@@ -1,0 +1,4 @@
+# Optional local backtest dependencies. CI only needs the Python standard library.
+numpy>=1.26
+pandas>=2.1
+requests>=2.31
